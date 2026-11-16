@@ -45,7 +45,11 @@
           <option value="normal" data-i18n="normal">Normal</option>
           <option value="important" data-i18n="important">Wichtig</option>
           <option value="pause" data-i18n="pause">Pause</option>
+          <option value="todayNot" data-i18n="todayNot">Heute nicht</option>
         </select>
+
+        <label for="taskDelayInput" data-i18n="delayHours">Verzögerung in Stunden (0 = sofort)</label>
+        <input id="taskDelayInput" type="number" min="0" max="720" step="0.25" value="0">
 
         <div class="form-actions">
           <button class="button button-primary" type="submit" data-i18n="createCard">Karte hinzufügen</button>
@@ -70,14 +74,22 @@
         </div>
       </div>
 
-      <label class="duration-control" for="durationInput">
-        <span data-i18n="duration">Dauer in Minuten</span>
-        <input id="durationInput" type="number" min="1" max="180" value="5">
-      </label>
+      <div class="duration-settings">
+        <label class="duration-control" for="durationInput">
+          <span data-i18n="duration">Timerdauer</span>
+          <input id="durationInput" type="number" min="1" max="180" value="5">
+        </label>
+        <label class="duration-control break-duration-control" for="breakDurationInput">
+          <span data-i18n="breakDuration">Pausendauer</span>
+          <input id="breakDurationInput" type="number" min="1" max="120" value="10">
+        </label>
+      </div>
+      <p class="break-cycle-note" data-i18n="breakAfterFive">Nach fünf Arbeitsphasen wird eine Pause angeboten.</p>
+      <div class="work-step-dots" id="workStepDots" role="img" aria-label="Noch 5 Arbeitsphasen bis zur Pause"></div>
 
       <label class="frequency-control" for="importantFrequencyInput">
         <span data-i18n="importantFrequency">Häufigkeit wichtiger Aufgaben</span>
-        <span class="frequency-value"><input id="importantFrequencyInput" type="range" min="0" max="75" step="1" value="50"><output id="importantFrequencyOutput">50%</output></span>
+          <span class="frequency-value"><input id="importantFrequencyInput" type="range" min="0" max="75" step="0.1" value="50"><output id="importantFrequencyOutput">50%</output></span>
       </label>
 
       <button class="button button-primary timer-button" id="startPauseButton" data-i18n="startTimer">Timer starten</button>
@@ -94,6 +106,8 @@
     </aside>
   </main>
 
+  <div class="delayed-dock" id="delayedDock" aria-label="Zeitverzögerte Aufgaben" data-i18n-aria="delayedDock"></div>
+
   <script>
     (() => {
       const STORAGE_KEY = "arbeitsorganisation-session-v1";
@@ -103,10 +117,12 @@
         de: {
           boardEyebrow: "DEIN FOKUS-BOARD", appTitle: "Aufgaben-Pinnwand", subtitle: "Eine Aufgabe nach der anderen. Du schaffst das.",
           saveSession: "Sitzung speichern", loadSession: "Sitzung laden", yourTasks: "Deine Aufgaben", addTask: "＋ Aufgabe hinzufügen",
-          taskTitle: "Aufgabentitel", taskPlaceholder: "z. B. Angebot fertigstellen", priority: "Priorität", normal: "Normal", important: "Wichtig", pause: "Pause",
+          taskTitle: "Aufgabentitel", taskPlaceholder: "z. B. Angebot fertigstellen", priority: "Priorität", normal: "Normal", important: "Wichtig", pause: "Spielen", todayNot: "Heute nicht", pauseTaskTitle: "Pause",
           createCard: "Karte hinzufügen", cancel: "Abbrechen", emptyState: "Noch keine Aufgaben auf deiner Pinnwand. Füge deine erste Karte hinzu.",
+          tasksDelayedEmpty: "Noch keine Aufgabe ist verfügbar. Zeitverzögerte Aufgaben erscheinen hier, sobald ihre Zeit erreicht ist.",
+          delayHours: "Verzögerung in Stunden (0 = sofort)", noTasksReady: "Noch keine Aufgabe ist verfügbar. Bitte warte, bis die Verzögerung abgelaufen ist.", delayedTaskAria: "Zeitverzögerte Aufgabe: {title}", delayedDock: "Zeitverzögerte Aufgaben",
           importantFrequency: "Häufigkeit wichtiger Aufgaben", restartTimer: "Nochmal von vorne",
-          focusTimer: "FOKUS-TIMER", ready: "BEREIT", duration: "Dauer in Minuten", startTimer: "Timer starten", reset: "Zurücksetzen",
+          focusTimer: "FOKUS-TIMER", ready: "BEREIT", duration: "Timerdauer", breakDuration: "Pausendauer", breakAfterFive: "Nach fünf Arbeitsphasen wird eine Pause angeboten.", workStepsCompleted: "{count} Arbeitsphasen abgeschlossen", startBreak: "Pause starten", breakRunning: "PAUSE LÄUFT", breakPaused: "PAUSE PAUSIERT", startTimer: "Timer starten", reset: "Zurücksetzen",
           focusNow: "JETZT IM FOKUS", noTask: "Noch keine Aufgabe", soundNote: "Nach Ablauf des Timers erklingt ein Signalton.",
           card: "Karte", cards: "Karten", titleEdit: "Titel anklicken und bearbeiten", splitFirst: "Titel des ersten Teils", splitSecond: "Titel des zweiten Teils",
           confirmEnter: "Mit Enter bestätigen", done: "Erledigt", doneTop: "Oberste Karte „{title}“ erledigen", priorityFor: "Priorität: {title}",
@@ -117,10 +133,12 @@
         en: {
           boardEyebrow: "YOUR FOCUS BOARD", appTitle: "Task Pinboard", subtitle: "One task at a time. You’ve got this.",
           saveSession: "Save session", loadSession: "Load session", yourTasks: "Your tasks", addTask: "＋ Add task",
-          taskTitle: "Task title", taskPlaceholder: "e.g. Finish the proposal", priority: "Priority", normal: "Normal", important: "Important", pause: "Break",
+          taskTitle: "Task title", taskPlaceholder: "e.g. Finish the proposal", priority: "Priority", normal: "Normal", important: "Important", pause: "Play", todayNot: "Not today", pauseTaskTitle: "Break",
           createCard: "Add card", cancel: "Cancel", emptyState: "No tasks on your pinboard yet. Add your first card.",
+          tasksDelayedEmpty: "No task is available yet. Delayed tasks will appear here when they are due.",
+          delayHours: "Delay in hours (0 = now)", noTasksReady: "No task is available yet. Wait for a delayed task to become available.", delayedTaskAria: "Delayed task: {title}", delayedDock: "Delayed tasks",
           importantFrequency: "Important task frequency", restartTimer: "Start over",
-          focusTimer: "FOCUS TIMER", ready: "READY", duration: "Duration in minutes", startTimer: "Start timer", reset: "Reset",
+          focusTimer: "FOCUS TIMER", ready: "READY", duration: "Timer duration", breakDuration: "Break duration", breakAfterFive: "A break becomes available after five work sessions.", workStepsCompleted: "{count} work sessions completed", startBreak: "Start break", breakRunning: "BREAK RUNNING", breakPaused: "BREAK PAUSED", startTimer: "Start timer", reset: "Reset",
           focusNow: "NOW IN FOCUS", noTask: "No task selected", soundNote: "An alert will sound when the timer ends.",
           card: "card", cards: "cards", titleEdit: "Click to edit title", splitFirst: "Title of the first part", splitSecond: "Title of the second part",
           confirmEnter: "Press Enter to confirm", done: "Done", doneTop: "Mark top card “{title}” as done", priorityFor: "Priority: {title}",
@@ -131,10 +149,12 @@
         fr: {
           boardEyebrow: "VOTRE TABLEAU DE CONCENTRATION", appTitle: "Tableau des tâches", subtitle: "Une tâche à la fois. Vous pouvez le faire.",
           saveSession: "Enregistrer la session", loadSession: "Charger une session", yourTasks: "Vos tâches", addTask: "＋ Ajouter une tâche",
-          taskTitle: "Titre de la tâche", taskPlaceholder: "ex. Terminer la proposition", priority: "Priorité", normal: "Normale", important: "Important", pause: "Pause",
+          taskTitle: "Titre de la tâche", taskPlaceholder: "ex. Terminer la proposition", priority: "Priorité", normal: "Normale", important: "Important", pause: "Jeux", todayNot: "Pas aujourd’hui", pauseTaskTitle: "Pause",
           createCard: "Ajouter la carte", cancel: "Annuler", emptyState: "Aucune tâche sur votre tableau. Ajoutez votre première carte.",
+          tasksDelayedEmpty: "Aucune tâche n’est disponible pour le moment. Les tâches différées apparaîtront ici à leur échéance.",
+          delayHours: "Délai en heures (0 = immédiat)", noTasksReady: "Aucune tâche n’est disponible. Attendez qu’une tâche différée arrive à échéance.", delayedTaskAria: "Tâche différée : {title}", delayedDock: "Tâches différées",
           importantFrequency: "Fréquence des tâches importantes", restartTimer: "Recommencer",
-          focusTimer: "MINUTEUR DE CONCENTRATION", ready: "PRÊT", duration: "Durée en minutes", startTimer: "Démarrer le minuteur", reset: "Réinitialiser",
+          focusTimer: "MINUTEUR DE CONCENTRATION", ready: "PRÊT", duration: "Durée du minuteur", breakDuration: "Durée de la pause", breakAfterFive: "Une pause est proposée après cinq sessions de travail.", workStepsCompleted: "{count} sessions terminées", startBreak: "Démarrer la pause", breakRunning: "PAUSE EN COURS", breakPaused: "PAUSE EN PAUSE", startTimer: "Démarrer le minuteur", reset: "Réinitialiser",
           focusNow: "À FAIRE MAINTENANT", noTask: "Aucune tâche sélectionnée", soundNote: "Une alerte sonnera à la fin du minuteur.",
           card: "carte", cards: "cartes", titleEdit: "Cliquer pour modifier le titre", splitFirst: "Titre de la première partie", splitSecond: "Titre de la deuxième partie",
           confirmEnter: "Appuyez sur Entrée pour confirmer", done: "Terminé", doneTop: "Marquer la carte supérieure « {title} » comme terminée", priorityFor: "Priorité : {title}",
@@ -154,8 +174,10 @@
       const PRIORITIES = {
         important: { labelKey: "important", className: "priority-important" },
         normal: { labelKey: "normal", className: "priority-normal" },
-        pause: { labelKey: "pause", className: "priority-pause" }
+        pause: { labelKey: "pause", className: "priority-pause" },
+        todayNot: { labelKey: "todayNot", className: "priority-today-not" }
       };
+      const PAUSE_TASK_ID = "__permanent_pause_task__";
 
       const el = {
         timerFace: document.getElementById("timerFace"),
@@ -163,10 +185,12 @@
         timerDisplay: document.getElementById("timerDisplay"),
         timerStatus: document.getElementById("timerStatus"),
         durationInput: document.getElementById("durationInput"),
+        breakDurationInput: document.getElementById("breakDurationInput"),
         importantFrequencyInput: document.getElementById("importantFrequencyInput"),
         importantFrequencyOutput: document.getElementById("importantFrequencyOutput"),
         startPauseButton: document.getElementById("startPauseButton"),
         restartTimerButton: document.getElementById("restartTimerButton"),
+        workStepDots: document.getElementById("workStepDots"),
         resetButton: document.getElementById("resetButton"),
         currentTaskTitle: document.getElementById("currentTaskTitle"),
         currentTaskPriority: document.getElementById("currentTaskPriority"),
@@ -176,6 +200,8 @@
         taskForm: document.getElementById("taskForm"),
         taskTitleInput: document.getElementById("taskTitleInput"),
         taskPriorityInput: document.getElementById("taskPriorityInput"),
+        taskDelayInput: document.getElementById("taskDelayInput"),
+        delayedDock: document.getElementById("delayedDock"),
         fileInput: document.getElementById("fileInput")
       };
 
@@ -187,7 +213,15 @@
       let timerRunning = false;
       let timerFinished = false;
       let timerTaskSelected = false;
+      let timerMode = "work";
+      let workPhaseStarted = false;
+      let workStepCounted = false;
+      let completedWorkSteps = 0;
+      let breakDuration = 10;
       let importantFrequency = 50;
+      let importantFrequencyDecayStart = 50;
+      let importantFrequencyDecaySteps = 0;
+      let lastAvailabilitySnapshot = "";
       let audioContext = null;
       const expandedStacks = new Set();
       let activeSplit = null;
@@ -198,7 +232,12 @@
             tasks,
             currentTaskId,
             duration: Number(el.durationInput.value) || 5,
-            importantFrequency
+            importantFrequency,
+            importantFrequencyDecayStart,
+            importantFrequencyDecaySteps,
+            breakDuration,
+            completedWorkSteps,
+            workStepCounted
           }));
         } catch (error) {
           console.warn("Lokales Speichern war nicht möglich.", error);
@@ -219,11 +258,12 @@
               color: COLORS.includes(task.color) ? task.color : randomCardColor(),
               stackId: task.stackId || task.id,
               stackTitle: typeof task.stackTitle === "string" ? task.stackTitle : null,
-              stackOrder: Number.isFinite(task.stackOrder) ? task.stackOrder : 0
+              stackOrder: Number.isFinite(task.stackOrder) ? task.stackOrder : 0,
+              availableAt: Number.isFinite(task.availableAt) ? task.availableAt : null
             }));
           normalizeStackColors(tasks);
 
-          currentTaskId = saved.currentTaskId || null;
+          currentTaskId = tasks.some(task => task.id === saved.currentTaskId) ? saved.currentTaskId : null;
           const duration = Number(saved.duration);
           if (Number.isFinite(duration) && duration >= 1 && duration <= 180) {
             el.durationInput.value = duration;
@@ -233,7 +273,23 @@
             importantFrequency = Math.min(75, frequency);
             el.importantFrequencyInput.value = importantFrequency;
           }
+          const savedFrequencyDecayStart = Number(saved.importantFrequencyDecayStart);
+          importantFrequencyDecayStart = Number.isFinite(savedFrequencyDecayStart)
+            ? Math.min(75, Math.max(0, savedFrequencyDecayStart))
+            : importantFrequency;
+          const savedFrequencyDecaySteps = Number(saved.importantFrequencyDecaySteps);
+          importantFrequencyDecaySteps = Number.isFinite(savedFrequencyDecaySteps) && savedFrequencyDecaySteps >= 0
+            ? Math.min(5, Math.floor(savedFrequencyDecaySteps))
+            : 0;
           el.importantFrequencyOutput.value = `${importantFrequency}%`;
+          const savedBreakDuration = Number(saved.breakDuration);
+          if (Number.isFinite(savedBreakDuration) && savedBreakDuration >= 1 && savedBreakDuration <= 120) {
+            breakDuration = savedBreakDuration;
+            el.breakDurationInput.value = breakDuration;
+          }
+          const savedWorkSteps = Number(saved.completedWorkSteps);
+          if (Number.isFinite(savedWorkSteps) && savedWorkSteps >= 0) completedWorkSteps = Math.min(5, Math.floor(savedWorkSteps));
+          workStepCounted = saved.workStepCounted === true;
           totalSeconds = Number(el.durationInput.value) * 60;
           remainingSeconds = totalSeconds;
           saveToBrowser();
@@ -263,6 +319,31 @@
             || (group.length > 1 ? ordered[0].title : null);
           if (stackTitle) group.forEach(task => { task.stackTitle = stackTitle; });
         });
+      }
+
+      function availabilitySnapshot(now = Date.now()) {
+        return tasks
+          .filter(task => task.availableAt != null)
+          .map(task => `${task.id}:${Number(task.availableAt) <= now}`)
+          .sort()
+          .join("|");
+      }
+
+      function syncImportantFrequencyControl() {
+        el.importantFrequencyInput.value = String(importantFrequency);
+        el.importantFrequencyOutput.value = `${importantFrequency}%`;
+      }
+
+      function countCompletedWorkPhase() {
+        if (workStepCounted) return;
+        completedWorkSteps = Math.min(5, completedWorkSteps + 1);
+        workStepCounted = true;
+        if (importantFrequency > 50) {
+          importantFrequencyDecaySteps = Math.min(5, importantFrequencyDecaySteps + 1);
+          const decayAmount = (importantFrequencyDecayStart - 50) * importantFrequencyDecaySteps / 5;
+          importantFrequency = Math.max(50, Math.round((importantFrequencyDecayStart - decayAmount) * 10) / 10);
+          syncImportantFrequencyControl();
+        }
       }
 
       function formatTime(seconds) {
@@ -308,24 +389,38 @@
       }
 
       function updateCurrentTask() {
-        const task = tasks.find(item => item.id === currentTaskId);
+        const task = currentTaskId === PAUSE_TASK_ID
+          ? { title: t("pauseTaskTitle"), priority: "pause" }
+          : tasks.find(item => item.id === currentTaskId);
         el.currentTaskTitle.textContent = task ? task.title : t("noTask");
 
-        el.currentTaskPriority.textContent = task
-          ? t(PRIORITIES[task.priority].labelKey)
-          : "";
+        el.currentTaskPriority.textContent = !task ? ""
+          : currentTaskId === PAUSE_TASK_ID ? t("pauseTaskTitle")
+          : t(PRIORITIES[task.priority].labelKey);
         el.currentTaskPriority.className = task
           ? `priority-badge ${PRIORITIES[task.priority].className}`
           : "priority-badge";
       }
 
       function updateTimerLabels() {
+        el.workStepDots.replaceChildren();
+        el.workStepDots.setAttribute("aria-label", t("workStepsCompleted", { count: completedWorkSteps }));
+        for (let index = 0; index < 5; index += 1) {
+          const dot = document.createElement("span");
+          dot.className = `work-step-dot${index < completedWorkSteps ? " is-complete" : ""}`;
+          dot.setAttribute("aria-hidden", "true");
+          el.workStepDots.appendChild(dot);
+        }
         el.timerStatus.textContent = timerFinished ? t("timeUp")
-          : timerRunning ? t("running")
+          : timerRunning ? (timerMode === "break" ? t("breakRunning") : t("running"))
+          : timerMode === "break" ? t("breakPaused")
           : remainingSeconds < totalSeconds ? t("paused") : t("ready");
         el.startPauseButton.textContent = timerRunning ? t("pauseTimer")
+          : timerMode === "break" && !timerFinished ? t("continue")
+          : timerMode === "work" && completedWorkSteps >= 5 && !workPhaseStarted ? t("startBreak")
           : remainingSeconds < totalSeconds && !timerFinished ? t("continue") : t("startTimer");
-        el.restartTimerButton.hidden = !timerRunning;
+        el.startPauseButton.classList.toggle("button-break", !timerRunning && timerMode === "work" && completedWorkSteps >= 5 && !workPhaseStarted);
+        el.restartTimerButton.hidden = !timerRunning || timerMode === "break";
       }
 
       function applyLanguage() {
@@ -403,7 +498,7 @@
         const label = document.createElement("label");
         label.textContent = activeSplit.step === 1 ? t("splitFirst") : t("splitSecond");
         const input = document.createElement("input"); input.type = "text"; input.maxLength = 100; input.required = true;
-        input.value = activeSplit.step === 1 ? task.title : `${activeSplit.firstTitle} – Teil 2`;
+        input.value = activeSplit.step === 1 ? task.title : activeSplit.firstTitle;
         const submit = document.createElement("button"); submit.type = "submit"; submit.textContent = t("confirmEnter");
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = t("cancel");
         cancel.addEventListener("click", () => { activeSplit = null; renderTasks(); });
@@ -420,19 +515,36 @@
 
       function renderTasks() {
         el.taskGrid.replaceChildren();
+        el.delayedDock.replaceChildren();
         el.taskCount.textContent = `${tasks.length} ${tasks.length === 1 ? t("card") : t("cards")}`;
-        el.emptyState.hidden = tasks.length > 0;
-
         const stackIds = [...new Set(tasks.map(task => task.stackId || task.id))];
+        const now = Date.now();
+        const visibleTopTasks = stackIds.map(stackId => tasks
+          .filter(task => (task.stackId || task.id) === stackId)
+          .sort((a, b) => a.stackOrder - b.stackOrder)[0])
+          .filter(task => task.availableAt == null || Number(task.availableAt) <= now);
+        el.emptyState.hidden = visibleTopTasks.length > 0;
+        el.emptyState.textContent = tasks.length > 0 ? t("tasksDelayedEmpty") : t("emptyState");
+        lastAvailabilitySnapshot = availabilitySnapshot(now);
+
         stackIds.forEach((stackId, index) => {
           const stackTasks = tasks.filter(task => (task.stackId || task.id) === stackId).sort((a, b) => a.stackOrder - b.stackOrder);
           const task = stackTasks[0];
+          if (task.availableAt != null && Number(task.availableAt) > now) {
+            const marker = document.createElement("span");
+            marker.className = `delayed-chip ${COLORS.includes(task.color) ? task.color : "lavender"}`;
+            marker.setAttribute("role", "img");
+            marker.setAttribute("aria-label", t("delayedTaskAria", { title: task.title }));
+            el.delayedDock.appendChild(marker);
+            return;
+          }
           const stackColor = task.color || randomCardColor();
           const stack = document.createElement("section");
           stack.className = `task-stack${expandedStacks.has(stackId) ? " is-expanded" : ""}`;
           if (task.id === currentTaskId) stack.classList.add("is-current-stack");
           const card = document.createElement("article");
           card.className = `task-card ${stackColor}`;
+          if (task.priority === "todayNot") card.classList.add("is-today-not");
           if (task.id === currentTaskId) card.classList.add("is-current");
 
           const pin = document.createElement("span");
@@ -461,8 +573,13 @@
           doneButton.setAttribute("aria-label", t("doneTop", { title: task.title }));
           doneButton.addEventListener("click", () => {
             const completedActiveTask = task.id === currentTaskId;
+            if (timerMode === "work" && !workStepCounted) {
+              countCompletedWorkPhase();
+              updateTimerLabels();
+              saveToBrowser();
+            }
             deleteTask(task.id);
-            if (completedActiveTask && !timerFinished) finishTimer();
+            if (completedActiveTask && !timerFinished && timerMode === "work") finishTimer();
           });
           actions.append(splitButton, doneButton);
           card.append(pin, title, prioritySwitch, actions); stack.appendChild(card);
@@ -475,7 +592,15 @@
           }
           if (expandedStacks.has(stackId) && stackTasks.length > 1) {
             stackTasks.slice(1).forEach((item, position) => {
-              const lower = document.createElement("article"); lower.className = `task-card stack-lower ${stackColor}`;
+              if (item.availableAt != null && Number(item.availableAt) > now) {
+                const marker = document.createElement("span");
+                marker.className = `delayed-chip ${COLORS.includes(item.color) ? item.color : "lavender"}`;
+                marker.setAttribute("role", "img");
+                marker.setAttribute("aria-label", t("delayedTaskAria", { title: item.title }));
+                el.delayedDock.appendChild(marker);
+                return;
+              }
+              const lower = document.createElement("article"); lower.className = `task-card stack-lower ${stackColor}${item.priority === "todayNot" ? " is-today-not" : ""}`;
               const lowerTitle = createEditableTitle(item);
               const reorder = (from, to) => {
                 [stackTasks[from], stackTasks[to]] = [stackTasks[to], stackTasks[from]];
@@ -507,6 +632,22 @@
           el.taskGrid.appendChild(stack);
         });
 
+        const pauseStack = document.createElement("section");
+        pauseStack.className = `task-stack permanent-pause-stack${currentTaskId === PAUSE_TASK_ID ? " is-current-stack" : ""}`;
+        const pauseCard = document.createElement("article");
+        pauseCard.className = `task-card pause-task-card${currentTaskId === PAUSE_TASK_ID ? " is-current" : ""}`;
+        const pausePin = document.createElement("span");
+        pausePin.className = "pin";
+        pausePin.setAttribute("aria-hidden", "true");
+        const pauseTitle = document.createElement("h3");
+        pauseTitle.textContent = t("pauseTaskTitle");
+        const pauseBadge = document.createElement("span");
+        pauseBadge.className = `priority-badge ${PRIORITIES.pause.className}`;
+        pauseBadge.textContent = t("pauseTaskTitle");
+        pauseCard.append(pausePin, pauseTitle, pauseBadge);
+        pauseStack.appendChild(pauseCard);
+        el.taskGrid.appendChild(pauseStack);
+
         updateCurrentTask();
       }
 
@@ -524,7 +665,7 @@
         if (position < 0) return;
         const stackTitle = stackTasks.find(item => typeof item.stackTitle === "string" && item.stackTitle.trim())?.stackTitle || task.title;
         task.title = firstTitle;
-        stackTasks.splice(position + 1, 0, { id: makeId(), title: secondTitle, priority: task.priority, color: task.color, stackId, stackTitle, stackOrder: 0 });
+        stackTasks.splice(position + 1, 0, { id: makeId(), title: secondTitle, priority: task.priority, color: task.color, stackId, stackTitle, stackOrder: 0, availableAt: task.availableAt || null });
         stackTasks.forEach((item, index) => item.stackOrder = index);
         stackTasks.forEach(item => { item.stackId = stackId; item.stackTitle = stackTitle; });
         tasks = tasks.filter(item => (item.stackId || item.id) !== stackId).concat(stackTasks);
@@ -535,7 +676,11 @@
       function chooseRandomTask() {
         if (tasks.length === 0) return false;
 
-        const available = [...new Set(tasks.map(task => task.stackId || task.id))].map(stackId => tasks.filter(task => (task.stackId || task.id) === stackId).sort((a, b) => a.stackOrder - b.stackOrder)[0]);
+        const now = Date.now();
+        const available = [...new Set(tasks.map(task => task.stackId || task.id))]
+          .map(stackId => tasks.filter(task => (task.stackId || task.id) === stackId).sort((a, b) => a.stackOrder - b.stackOrder)[0])
+          .filter(task => task.priority !== "todayNot" && (task.availableAt == null || Number(task.availableAt) <= now));
+        if (available.length === 0) return false;
         const important = available.filter(task => task.priority === "important");
         const others = available.filter(task => task.priority !== "important");
         let pool;
@@ -564,21 +709,21 @@
           audioContext = audioContext || new AudioContextClass();
           if (audioContext.state === "suspended") audioContext.resume();
 
-          [0, 0.32, 0.64].forEach((offset, index) => {
+          Array.from({ length: 8 }, (_, index) => index * 0.48).forEach((offset, index) => {
             const oscillator = audioContext.createOscillator();
             const gain = audioContext.createGain();
             const startAt = audioContext.currentTime + offset;
 
             oscillator.type = "sine";
-            oscillator.frequency.value = index === 1 ? 880 : 660;
+            oscillator.frequency.value = index % 2 ? 880 : 660;
             gain.gain.setValueAtTime(0.0001, startAt);
-            gain.gain.exponentialRampToValueAtTime(0.22, startAt + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.35, startAt + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.36);
 
             oscillator.connect(gain);
             gain.connect(audioContext.destination);
             oscillator.start(startAt);
-            oscillator.stop(startAt + 0.24);
+            oscillator.stop(startAt + 0.4);
           });
         } catch (error) {
           console.warn("Der Signalton konnte nicht abgespielt werden.", error);
@@ -586,17 +731,53 @@
       }
 
       function finishTimer() {
+        const finishedMode = timerMode;
         clearInterval(intervalId);
         intervalId = null;
         timerRunning = false;
         timerFinished = true;
         remainingSeconds = 0;
+        if (finishedMode === "break") {
+          completedWorkSteps = 0;
+          workStepCounted = false;
+          timerMode = "work";
+          timerTaskSelected = false;
+          workPhaseStarted = false;
+          currentTaskId = null;
+          renderTasks();
+        } else {
+          if (workPhaseStarted && !workStepCounted) countCompletedWorkPhase();
+          timerTaskSelected = false;
+          workPhaseStarted = false;
+        }
         updateTimerDisplay();
-        el.timerStatus.textContent = t("timeUp");
-        el.startPauseButton.textContent = t("startTimer");
-        el.restartTimerButton.hidden = true;
-        timerTaskSelected = false;
+        updateTimerLabels();
+        saveToBrowser();
         playAlarm();
+      }
+
+      function startTimerInterval() {
+        timerRunning = true;
+        updateTimerLabels();
+        updateTimerDisplay(true);
+        intervalId = setInterval(() => {
+          remainingSeconds -= 1;
+          updateTimerDisplay();
+          if (remainingSeconds <= 0) finishTimer();
+        }, 1000);
+      }
+
+      function startBreak() {
+        timerMode = "break";
+        timerFinished = false;
+        timerTaskSelected = false;
+        workPhaseStarted = false;
+        currentTaskId = PAUSE_TASK_ID;
+        totalSeconds = breakDuration * 60;
+        remainingSeconds = totalSeconds;
+        renderTasks();
+        saveToBrowser();
+        startTimerInterval();
       }
 
       el.startPauseButton.addEventListener("click", () => {
@@ -604,21 +785,31 @@
           clearInterval(intervalId);
           intervalId = null;
           timerRunning = false;
-          el.restartTimerButton.hidden = true;
-          el.timerStatus.textContent = t("paused");
-          el.startPauseButton.textContent = t("continue");
+          updateTimerLabels();
           return;
         }
 
+        if (timerMode === "break") {
+          startTimerInterval();
+          return;
+        }
+
+        if (completedWorkSteps >= 5 && !workPhaseStarted) {
+          startBreak();
+          return;
+        }
+
+        if (!workPhaseStarted) workStepCounted = false;
+
         if (timerFinished) {
           if (!chooseRandomTask()) {
-            alert(t("addTaskFirst"));
+            alert(tasks.length ? t("noTasksReady") : t("addTaskFirst"));
             return;
           }
           timerTaskSelected = true;
         } else if (!timerTaskSelected) {
           if (!chooseRandomTask()) {
-            alert(t("addTaskFirst"));
+            alert(tasks.length ? t("noTasksReady") : t("addTaskFirst"));
             return;
           }
           timerTaskSelected = true;
@@ -630,35 +821,20 @@
           timerFinished = false;
         }
 
-        timerRunning = true;
-        el.timerStatus.textContent = t("running");
-        el.startPauseButton.textContent = t("pauseTimer");
-        updateTimerDisplay(true);
-        el.restartTimerButton.hidden = false;
-
-        intervalId = setInterval(() => {
-          remainingSeconds -= 1;
-          updateTimerDisplay();
-          if (remainingSeconds <= 0) finishTimer();
-        }, 1000);
+        timerMode = "work";
+        workPhaseStarted = true;
+        startTimerInterval();
       });
 
       el.restartTimerButton.addEventListener("click", () => {
-        if (!timerRunning) return;
+        if (!timerRunning || timerMode !== "work") return;
         clearInterval(intervalId);
         totalSeconds = Number(el.durationInput.value) * 60;
         remainingSeconds = totalSeconds;
         timerFinished = false;
         timerTaskSelected = true;
-        updateTimerDisplay(true);
-        el.timerStatus.textContent = t("running");
-        el.startPauseButton.textContent = t("pauseTimer");
-        el.restartTimerButton.hidden = false;
-        intervalId = setInterval(() => {
-          remainingSeconds -= 1;
-          updateTimerDisplay();
-          if (remainingSeconds <= 0) finishTimer();
-        }, 1000);
+        workPhaseStarted = true;
+        startTimerInterval();
       });
 
       el.resetButton.addEventListener("click", () => {
@@ -666,34 +842,47 @@
         intervalId = null;
         timerRunning = false;
         timerFinished = false;
-        totalSeconds = Number(el.durationInput.value) * 60;
+        workPhaseStarted = false;
+        totalSeconds = (timerMode === "break" ? breakDuration : Number(el.durationInput.value)) * 60;
         remainingSeconds = totalSeconds;
-        el.timerStatus.textContent = t("ready");
-        el.startPauseButton.textContent = t("startTimer");
-        el.restartTimerButton.hidden = true;
-        timerTaskSelected = Boolean(currentTaskId);
+        timerTaskSelected = timerMode === "work" && Boolean(currentTaskId);
         updateTimerDisplay();
+        updateTimerLabels();
+        saveToBrowser();
       });
 
       el.durationInput.addEventListener("change", () => {
         const value = Math.min(180, Math.max(1, Number(el.durationInput.value) || 5));
         el.durationInput.value = value;
 
-        if (!timerRunning) {
+        if (!timerRunning && timerMode === "work") {
           totalSeconds = value * 60;
           remainingSeconds = totalSeconds;
           timerFinished = false;
-          el.timerStatus.textContent = t("ready");
-          el.restartTimerButton.hidden = true;
           updateTimerDisplay();
+          updateTimerLabels();
+        }
+        saveToBrowser();
+      });
+
+      el.breakDurationInput.addEventListener("change", () => {
+        breakDuration = Math.min(120, Math.max(1, Number(el.breakDurationInput.value) || 10));
+        el.breakDurationInput.value = breakDuration;
+        if (!timerRunning && timerMode === "break") {
+          totalSeconds = breakDuration * 60;
+          remainingSeconds = totalSeconds;
+          timerFinished = false;
+          updateTimerDisplay(true);
+          updateTimerLabels();
         }
         saveToBrowser();
       });
 
       el.importantFrequencyInput.addEventListener("input", () => {
         importantFrequency = Math.min(75, Number(el.importantFrequencyInput.value));
-        el.importantFrequencyInput.value = importantFrequency;
-        el.importantFrequencyOutput.value = `${importantFrequency}%`;
+        importantFrequencyDecayStart = importantFrequency;
+        importantFrequencyDecaySteps = 0;
+        syncImportantFrequencyControl();
         saveToBrowser();
       });
 
@@ -714,19 +903,22 @@
         try { localStorage.setItem(LANGUAGE_KEY, language); } catch {}
         applyLanguage();
         updateTimerDisplay();
+        renderTasks();
       });
 
       el.taskForm.addEventListener("submit", event => {
         event.preventDefault();
         const title = el.taskTitleInput.value.trim();
         if (!title) return;
+        const delayHours = Math.max(0, Math.min(720, Number(el.taskDelayInput.value) || 0));
 
         tasks.push({
           id: makeId(),
           title,
           priority: el.taskPriorityInput.value,
           color: randomCardColor(),
-          stackId: makeId(), stackOrder: 0
+          stackId: makeId(), stackOrder: 0,
+          availableAt: delayHours > 0 ? Date.now() + delayHours * 60 * 60 * 1000 : null
         });
 
         el.taskForm.reset();
@@ -750,7 +942,12 @@
           tasks,
           currentTaskId,
           duration: Number(el.durationInput.value) || 5,
-          importantFrequency
+          importantFrequency,
+          importantFrequencyDecayStart,
+          importantFrequencyDecaySteps,
+          breakDuration,
+          completedWorkSteps,
+          workStepCounted
         };
 
         const blob = new Blob([JSON.stringify(session, null, 2)], {
@@ -794,7 +991,8 @@
               color: COLORS.includes(task.color) ? task.color : randomCardColor(),
               stackId: task.stackId || task.id,
               stackTitle: typeof task.stackTitle === "string" ? task.stackTitle : null,
-              stackOrder: Number.isFinite(task.stackOrder) ? task.stackOrder : 0
+              stackOrder: Number.isFinite(task.stackOrder) ? task.stackOrder : 0,
+              availableAt: Number.isFinite(task.availableAt) ? task.availableAt : null
             }));
           normalizeStackColors(tasks);
 
@@ -812,6 +1010,10 @@
           timerRunning = false;
           timerFinished = false;
           timerTaskSelected = false;
+          timerMode = "work";
+          workPhaseStarted = false;
+          completedWorkSteps = 0;
+          workStepCounted = false;
           totalSeconds = Number(el.durationInput.value) * 60;
           remainingSeconds = totalSeconds;
           el.timerStatus.textContent = t("ready");
@@ -821,10 +1023,26 @@
           const frequency = Number(session.importantFrequency);
           if (Number.isFinite(frequency) && frequency >= 0) {
             importantFrequency = Math.min(75, frequency);
-            el.importantFrequencyInput.value = importantFrequency;
           }
-          el.importantFrequencyOutput.value = `${importantFrequency}%`;
+          const importedDecayStart = Number(session.importantFrequencyDecayStart);
+          importantFrequencyDecayStart = Number.isFinite(importedDecayStart)
+            ? Math.min(75, Math.max(0, importedDecayStart))
+            : importantFrequency;
+          const importedDecaySteps = Number(session.importantFrequencyDecaySteps);
+          importantFrequencyDecaySteps = Number.isFinite(importedDecaySteps) && importedDecaySteps >= 0
+            ? Math.min(5, Math.floor(importedDecaySteps))
+            : 0;
+          syncImportantFrequencyControl();
+          const sessionBreakDuration = Number(session.breakDuration);
+          if (Number.isFinite(sessionBreakDuration) && sessionBreakDuration >= 1 && sessionBreakDuration <= 120) {
+            breakDuration = sessionBreakDuration;
+            el.breakDurationInput.value = breakDuration;
+          }
+          const sessionWorkSteps = Number(session.completedWorkSteps);
+          if (Number.isFinite(sessionWorkSteps) && sessionWorkSteps >= 0) completedWorkSteps = Math.min(5, Math.floor(sessionWorkSteps));
+          workStepCounted = session.workStepCounted === true;
 
+          updateTimerLabels();
           updateTimerDisplay();
           renderTasks();
           saveToBrowser();
@@ -839,6 +1057,13 @@
       loadFromBrowser();
       applyLanguage();
       updateTimerDisplay();
+      renderTasks();
+      setInterval(() => {
+        if (availabilitySnapshot() !== lastAvailabilitySnapshot) {
+          renderTasks();
+          saveToBrowser();
+        }
+      }, 1000);
     })();
   </script>
 </body>
