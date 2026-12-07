@@ -16,12 +16,12 @@
           <p class="subtitle" data-i18n="subtitle">Eine Aufgabe nach der anderen. Du schaffst das.</p>
         </div>
         <div class="session-actions">
-          <button class="button button-secondary" id="saveSession" data-i18n="saveSession">Sitzung speichern</button>
-          <button class="button button-secondary" id="loadSession" data-i18n="loadSession">Sitzung laden</button>
+          <button class="button button-secondary" id="saveSession" data-i18n="saveSession" data-icon="save">Sitzung speichern</button>
+          <button class="button button-secondary" id="loadSession" data-i18n="loadSession" data-icon="folderOpen">Sitzung laden</button>
           <div class="language-switch" id="languageSwitchGroup" role="group" aria-label="Sprache auswählen" data-i18n-aria="languageOptions">
-            <button type="button" class="language-option" data-language="de" aria-label="Deutsch">DE</button>
-            <button type="button" class="language-option" data-language="en" aria-label="English">EN</button>
-            <button type="button" class="language-option" data-language="fr" aria-label="Français">FR</button>
+            <button type="button" class="language-option" data-language="de" aria-label="Deutsch" title="Deutsch">🇩🇪</button>
+            <button type="button" class="language-option" data-language="en" aria-label="English" title="English">🇬🇧</button>
+            <button type="button" class="language-option" data-language="fr" aria-label="Français" title="Français">🇫🇷</button>
           </div>
           <input id="fileInput" type="file" accept=".json,application/json" hidden>
         </div>
@@ -32,7 +32,9 @@
           <h2 data-i18n="yourTasks">Deine Aufgaben</h2>
           <p id="taskCount">0 Karten</p>
         </div>
-        <button class="button button-primary" id="addTaskButton" data-i18n="addTask">＋ Aufgabe hinzufügen</button>
+        <div class="board-actions">
+          <button class="button button-primary" id="addTaskButton" data-i18n="addTask" data-icon="plus">＋ Aufgabe hinzufügen</button>
+        </div>
       </div>
 
       <form class="task-form" id="taskForm" hidden>
@@ -52,8 +54,19 @@
         <input id="taskDelayInput" type="number" min="0" max="720" step="0.25" value="0">
 
         <div class="form-actions">
-          <button class="button button-primary" type="submit" data-i18n="createCard">Karte hinzufügen</button>
-          <button class="button button-secondary" type="button" id="cancelAddButton" data-i18n="cancel">Abbrechen</button>
+          <button class="button button-primary" type="submit" data-i18n="createCard" data-icon="plus">Karte hinzufügen</button>
+          <button class="button button-secondary" type="button" id="cancelAddButton" data-i18n="cancel" data-icon="x">Abbrechen</button>
+        </div>
+      </form>
+
+      <form class="task-form short-timer-form" id="shortTimerForm" hidden>
+        <label for="shortTimerTitleInput" data-i18n="shortTimerTitle">Erinnerung</label>
+        <input id="shortTimerTitleInput" type="text" maxlength="100" placeholder="z. B. Fenster schließen" data-i18n-placeholder="shortTimerPlaceholder" required>
+        <label for="shortTimerMinutesInput" data-i18n="shortTimerMinutes">Zeit in Minuten</label>
+        <input id="shortTimerMinutesInput" type="number" min="1" max="1440" step="1" value="5" required>
+        <div class="form-actions">
+          <button class="button button-short-timer" type="submit" data-i18n="startShortTimer" data-icon="timer">Timer starten</button>
+          <button class="button button-secondary" type="button" id="cancelShortTimerButton" data-i18n="cancel" data-icon="x">Abbrechen</button>
         </div>
       </form>
 
@@ -79,6 +92,10 @@
           <span data-i18n="duration">Timerdauer</span>
           <input id="durationInput" type="number" min="1" max="180" value="5">
         </label>
+        <label class="duration-control" for="flowDurationInput">
+          <span data-i18n="flowDuration">Flowtimer</span>
+          <input id="flowDurationInput" type="number" min="1" max="180" value="10">
+        </label>
         <label class="duration-control break-duration-control" for="breakDurationInput">
           <span data-i18n="breakDuration">Pausendauer</span>
           <input id="breakDurationInput" type="number" min="1" max="120" value="10">
@@ -92,9 +109,12 @@
           <span class="frequency-value"><input id="importantFrequencyInput" type="range" min="0" max="75" step="0.1" value="50"><output id="importantFrequencyOutput">50%</output></span>
       </label>
 
-      <button class="button button-primary timer-button" id="startPauseButton" data-i18n="startTimer">Timer starten</button>
-      <button class="button button-secondary timer-button" id="restartTimerButton" data-i18n="restartTimer" hidden>Nochmal von vorne</button>
-      <button class="button button-secondary timer-button" id="resetButton" data-i18n="reset">Zurücksetzen</button>
+      <div class="timer-primary-actions">
+        <button class="button button-primary timer-button" id="startPauseButton" data-i18n="startTimer">Timer starten</button>
+        <button class="button button-secondary timer-button" id="resetButton" data-i18n="reset" data-icon="rotateCcw">Zurücksetzen</button>
+      </div>
+      <button class="button button-primary timer-button" id="flowButton" data-i18n="flowButton">Bin im Flow</button>
+      <button class="button button-secondary timer-button" id="restartTimerButton" data-i18n="restartTimer" data-icon="rotateCcw" hidden>Nochmal von vorne</button>
 
       <div class="focus-card">
         <span class="focus-label" data-i18n="focusNow">JETZT IM FOKUS</span>
@@ -106,7 +126,27 @@
     </aside>
   </main>
 
-  <div class="delayed-dock" id="delayedDock" aria-label="Zeitverzögerte Aufgaben" data-i18n-aria="delayedDock"></div>
+  <div class="board-bottom-tools" role="group" aria-label="Werkzeuge für Aufgaben" data-i18n-aria="boardTools">
+    <div class="delayed-dock" id="delayedDock" aria-label="Zeitverzögerte Aufgaben" data-i18n-aria="delayedDock"></div>
+    <button class="button button-short-timer" id="addShortTimerButton" data-i18n="addShortTimer" data-icon="timer">＋ Kurzzeittimer</button>
+    <div class="daily-work-widget">
+    <button class="daily-work-button" id="dailyWorkButton" type="button" aria-expanded="false" aria-controls="dailyWorkValues">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 22h5a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v7"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M3.62 18.8A2.25 2.25 0 1 1 7 15.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a1 1 0 0 1-1.507 0z"/></svg>
+      <span class="daily-work-label" data-i18n="workedToday">Heute gearbeitet</span>
+      <span class="daily-work-values" id="dailyWorkValues" hidden>
+        <span class="daily-work-breakdown"><span><b data-i18n="importantInitial">W</b> <span id="dailyWorkImportant">00:00</span></span><span aria-hidden="true">·</span><span><b data-i18n="normalInitial">N</b> <span id="dailyWorkNormal">00:00</span></span></span>
+      </span>
+    </button>
+    <button class="manual-work-toggle" id="manualWorkToggle" type="button" data-i18n-aria="openManualWork" data-i18n-title="openManualWork" aria-controls="manualWorkForm" hidden>+</button>
+    <form class="manual-work-form" id="manualWorkForm" hidden>
+      <strong data-i18n="addWorkTime">Arbeitszeit nachtragen</strong>
+      <label for="manualWorkDate" data-i18n="workDate">Datum</label><input id="manualWorkDate" type="date" required>
+      <div class="manual-work-duration"><label><span data-i18n="workHours">Stunden</span><input id="manualWorkHours" type="number" min="0" max="999" value="0" required></label><label><span data-i18n="workMinutes">Minuten</span><input id="manualWorkMinutes" type="number" min="0" max="59" value="0" required></label></div>
+      <label for="manualWorkPriority" data-i18n="priority">Priorität</label><select id="manualWorkPriority"><option value="important" data-i18n="important">Wichtig</option><option value="normal" data-i18n="normal">Normal</option></select>
+      <button class="button button-primary" type="submit" data-i18n="saveWorkTime">Eintragen</button>
+    </form>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -116,48 +156,57 @@
       const STRINGS = {
         de: {
           boardEyebrow: "DEIN FOKUS-BOARD", appTitle: "Aufgaben-Pinnwand", subtitle: "Eine Aufgabe nach der anderen. Du schaffst das.",
-          saveSession: "Sitzung speichern", loadSession: "Sitzung laden", yourTasks: "Deine Aufgaben", addTask: "＋ Aufgabe hinzufügen",
+          saveSession: "Sitzung speichern", loadSession: "Sitzung laden", yourTasks: "Deine Aufgaben", addTask: "＋ Aufgabe hinzufügen", addShortTimer: "＋ Kurzzeittimer",
+          shortTimerTitle: "Erinnerung", shortTimerPlaceholder: "z. B. Fenster schließen", shortTimerMinutes: "Zeit in Minuten", startShortTimer: "Timer starten", shortTimerComplete: "Zeit um", completeShortTimer: "Kurzzeittimer erledigen",
           taskTitle: "Aufgabentitel", taskPlaceholder: "z. B. Angebot fertigstellen", priority: "Priorität", normal: "Normal", important: "Wichtig", pause: "Spielen", todayNot: "Heute nicht", pauseTaskTitle: "Pause",
           createCard: "Karte hinzufügen", cancel: "Abbrechen", emptyState: "Noch keine Aufgaben auf deiner Pinnwand. Füge deine erste Karte hinzu.",
           tasksDelayedEmpty: "Noch keine Aufgabe ist verfügbar. Zeitverzögerte Aufgaben erscheinen hier, sobald ihre Zeit erreicht ist.",
-          delayHours: "Verzögerung in Stunden (0 = sofort)", noTasksReady: "Noch keine Aufgabe ist verfügbar. Bitte warte, bis die Verzögerung abgelaufen ist.", delayedTaskAria: "Zeitverzögerte Aufgabe: {title}", delayedDock: "Zeitverzögerte Aufgaben",
-          importantFrequency: "Häufigkeit wichtiger Aufgaben", restartTimer: "Nochmal von vorne",
+          delayHours: "Verzögerung in Stunden (0 = sofort)", noTasksReady: "Noch keine Aufgabe ist verfügbar. Bitte warte, bis die Verzögerung abgelaufen ist.", delayedTaskAria: "Zeitverzögerte Aufgabe: {title}", delayedDock: "Zeitverzögerte Aufgaben", boardTools: "Aufgabenwerkzeuge", workedToday: "Heute gearbeitet", importantInitial: "W", normalInitial: "N",
+          dailyWorkAria: "Heute {total} gearbeitet; wichtig {important}, normal {normal}", showDailyWork: "Arbeitszeit anzeigen",
+          addWorkTime: "Arbeitszeit nachtragen", openManualWork: "Arbeitszeit manuell nachtragen", workDate: "Datum", workHours: "Stunden", workMinutes: "Minuten", saveWorkTime: "Eintragen", invalidWorkTime: "Bitte gib eine Dauer größer als null ein.",
+          importantFrequency: "Häufigkeit wichtiger Aufgaben", restartTimer: "Nochmal von vorne", flowButton: "Bin im Flow", flowDuration: "Flowtimer",
           focusTimer: "FOKUS-TIMER", ready: "BEREIT", duration: "Timerdauer", breakDuration: "Pausendauer", breakAfterFive: "Nach fünf Arbeitsphasen wird eine Pause angeboten.", workStepsCompleted: "{count} Arbeitsphasen abgeschlossen", startBreak: "Pause starten", breakRunning: "PAUSE LÄUFT", breakPaused: "PAUSE PAUSIERT", startTimer: "Timer starten", reset: "Zurücksetzen",
           focusNow: "JETZT IM FOKUS", noTask: "Noch keine Aufgabe", soundNote: "Nach Ablauf des Timers erklingt ein Signalton.",
           card: "Karte", cards: "Karten", titleEdit: "Titel anklicken und bearbeiten", splitFirst: "Titel des ersten Teils", splitSecond: "Titel des zweiten Teils",
-          confirmEnter: "Mit Enter bestätigen", done: "Erledigt", doneTop: "Oberste Karte „{title}“ erledigen", priorityFor: "Priorität: {title}",
+          confirmEnter: "Mit Enter bestätigen", splitAction: "Aufgabe aufteilen", done: "Erledigt", doneTop: "Oberste Karte „{title}“ erledigen", priorityFor: "Priorität: {title}",
           moveUp: "Nach oben verschieben", moveDown: "Nach unten verschieben", timeUp: "ZEIT UM", paused: "PAUSIERT", running: "LÄUFT",
           continue: "Weiter", pauseTimer: "Pausieren", addTaskFirst: "Füge zuerst mindestens eine Aufgabe hinzu.", fileLoadError: "Die Datei konnte nicht geladen werden. Bitte wähle eine gültige Sitzungsdatei.",
           timerAria: "Timer: {time}", languageOptions: "Sprache auswählen"
         },
         en: {
           boardEyebrow: "YOUR FOCUS BOARD", appTitle: "Task Pinboard", subtitle: "One task at a time. You’ve got this.",
-          saveSession: "Save session", loadSession: "Load session", yourTasks: "Your tasks", addTask: "＋ Add task",
+          saveSession: "Save session", loadSession: "Load session", yourTasks: "Your tasks", addTask: "＋ Add task", addShortTimer: "＋ Short timer",
+          shortTimerTitle: "Reminder", shortTimerPlaceholder: "e.g. Close the window", shortTimerMinutes: "Time in minutes", startShortTimer: "Start timer", shortTimerComplete: "Time’s up", completeShortTimer: "Dismiss short timer",
           taskTitle: "Task title", taskPlaceholder: "e.g. Finish the proposal", priority: "Priority", normal: "Normal", important: "Important", pause: "Play", todayNot: "Not today", pauseTaskTitle: "Break",
           createCard: "Add card", cancel: "Cancel", emptyState: "No tasks on your pinboard yet. Add your first card.",
           tasksDelayedEmpty: "No task is available yet. Delayed tasks will appear here when they are due.",
-          delayHours: "Delay in hours (0 = now)", noTasksReady: "No task is available yet. Wait for a delayed task to become available.", delayedTaskAria: "Delayed task: {title}", delayedDock: "Delayed tasks",
-          importantFrequency: "Important task frequency", restartTimer: "Start over",
+          delayHours: "Delay in hours (0 = now)", noTasksReady: "No task is available yet. Wait for a delayed task to become available.", delayedTaskAria: "Delayed task: {title}", delayedDock: "Delayed tasks", boardTools: "Task tools", workedToday: "Worked today", importantInitial: "I", normalInitial: "N",
+          dailyWorkAria: "Worked {total} today; important {important}, normal {normal}", showDailyWork: "Show worked time",
+          addWorkTime: "Add worked time", openManualWork: "Add worked time manually", workDate: "Date", workHours: "Hours", workMinutes: "Minutes", saveWorkTime: "Add time", invalidWorkTime: "Enter a duration greater than zero.",
+          importantFrequency: "Important task frequency", restartTimer: "Start over", flowButton: "I’m in the flow", flowDuration: "Flow timer",
           focusTimer: "FOCUS TIMER", ready: "READY", duration: "Timer duration", breakDuration: "Break duration", breakAfterFive: "A break becomes available after five work sessions.", workStepsCompleted: "{count} work sessions completed", startBreak: "Start break", breakRunning: "BREAK RUNNING", breakPaused: "BREAK PAUSED", startTimer: "Start timer", reset: "Reset",
           focusNow: "NOW IN FOCUS", noTask: "No task selected", soundNote: "An alert will sound when the timer ends.",
           card: "card", cards: "cards", titleEdit: "Click to edit title", splitFirst: "Title of the first part", splitSecond: "Title of the second part",
-          confirmEnter: "Press Enter to confirm", done: "Done", doneTop: "Mark top card “{title}” as done", priorityFor: "Priority: {title}",
+          confirmEnter: "Press Enter to confirm", splitAction: "Split task", done: "Done", doneTop: "Mark top card “{title}” as done", priorityFor: "Priority: {title}",
           moveUp: "Move up", moveDown: "Move down", timeUp: "TIME’S UP", paused: "PAUSED", running: "RUNNING",
           continue: "Continue", pauseTimer: "Pause", addTaskFirst: "Add at least one task first.", fileLoadError: "The file could not be loaded. Choose a valid session file.",
           timerAria: "Timer: {time}", languageOptions: "Choose language"
         },
         fr: {
           boardEyebrow: "VOTRE TABLEAU DE CONCENTRATION", appTitle: "Tableau des tâches", subtitle: "Une tâche à la fois. Vous pouvez le faire.",
-          saveSession: "Enregistrer la session", loadSession: "Charger une session", yourTasks: "Vos tâches", addTask: "＋ Ajouter une tâche",
+          saveSession: "Enregistrer la session", loadSession: "Charger une session", yourTasks: "Vos tâches", addTask: "＋ Ajouter une tâche", addShortTimer: "＋ Minuteur court",
+          shortTimerTitle: "Rappel", shortTimerPlaceholder: "ex. Fermer la fenêtre", shortTimerMinutes: "Durée en minutes", startShortTimer: "Démarrer", shortTimerComplete: "Temps écoulé", completeShortTimer: "Terminer le minuteur court",
           taskTitle: "Titre de la tâche", taskPlaceholder: "ex. Terminer la proposition", priority: "Priorité", normal: "Normale", important: "Important", pause: "Jeux", todayNot: "Pas aujourd’hui", pauseTaskTitle: "Pause",
           createCard: "Ajouter la carte", cancel: "Annuler", emptyState: "Aucune tâche sur votre tableau. Ajoutez votre première carte.",
           tasksDelayedEmpty: "Aucune tâche n’est disponible pour le moment. Les tâches différées apparaîtront ici à leur échéance.",
-          delayHours: "Délai en heures (0 = immédiat)", noTasksReady: "Aucune tâche n’est disponible. Attendez qu’une tâche différée arrive à échéance.", delayedTaskAria: "Tâche différée : {title}", delayedDock: "Tâches différées",
-          importantFrequency: "Fréquence des tâches importantes", restartTimer: "Recommencer",
+          delayHours: "Délai en heures (0 = immédiat)", noTasksReady: "Aucune tâche n’est disponible. Attendez qu’une tâche différée arrive à échéance.", delayedTaskAria: "Tâche différée : {title}", delayedDock: "Tâches différées", boardTools: "Outils des tâches", workedToday: "Temps travaillé aujourd’hui", importantInitial: "I", normalInitial: "N",
+          dailyWorkAria: "Temps travaillé aujourd’hui : {total} ; important {important}, normal {normal}", showDailyWork: "Afficher le temps travaillé",
+          addWorkTime: "Ajouter du temps travaillé", openManualWork: "Ajouter du temps manuellement", workDate: "Date", workHours: "Heures", workMinutes: "Minutes", saveWorkTime: "Ajouter", invalidWorkTime: "Saisissez une durée supérieure à zéro.",
+          importantFrequency: "Fréquence des tâches importantes", restartTimer: "Recommencer", flowButton: "Je suis dans le flow", flowDuration: "Minuteur flow",
           focusTimer: "MINUTEUR DE CONCENTRATION", ready: "PRÊT", duration: "Durée du minuteur", breakDuration: "Durée de la pause", breakAfterFive: "Une pause est proposée après cinq sessions de travail.", workStepsCompleted: "{count} sessions terminées", startBreak: "Démarrer la pause", breakRunning: "PAUSE EN COURS", breakPaused: "PAUSE EN PAUSE", startTimer: "Démarrer le minuteur", reset: "Réinitialiser",
           focusNow: "À FAIRE MAINTENANT", noTask: "Aucune tâche sélectionnée", soundNote: "Une alerte sonnera à la fin du minuteur.",
           card: "carte", cards: "cartes", titleEdit: "Cliquer pour modifier le titre", splitFirst: "Titre de la première partie", splitSecond: "Titre de la deuxième partie",
-          confirmEnter: "Appuyez sur Entrée pour confirmer", done: "Terminé", doneTop: "Marquer la carte supérieure « {title} » comme terminée", priorityFor: "Priorité : {title}",
+          confirmEnter: "Appuyez sur Entrée pour confirmer", splitAction: "Diviser la tâche", done: "Terminé", doneTop: "Marquer la carte supérieure « {title} » comme terminée", priorityFor: "Priorité : {title}",
           moveUp: "Déplacer vers le haut", moveDown: "Déplacer vers le bas", timeUp: "TEMPS ÉCOULÉ", paused: "EN PAUSE", running: "EN COURS",
           continue: "Continuer", pauseTimer: "Mettre en pause", addTaskFirst: "Ajoutez d’abord au moins une tâche.", fileLoadError: "Impossible de charger le fichier. Choisissez un fichier de session valide.",
           timerAria: "Minuteur : {time}", languageOptions: "Choisir la langue"
@@ -170,6 +219,34 @@
       } catch {}
       function t(key, values = {}) {
         return Object.entries(values).reduce((value, [name, replacement]) => value.replace(`{${name}}`, replacement), STRINGS[language][key] || key);
+      }
+      const ICON_PATHS = {
+        save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+        folderOpen: '<path d="m6 14 1.5-7h13l-1.5 7"/><path d="M3 10V5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1"/><path d="M2 14h20l-2 6H4l-2-6Z"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3M19 5l-1.5 1.5"/>',
+        x: '<path d="m18 6-12 12M6 6l12 12"/>',
+        rotateCcw: '<path d="M3 7v6h6"/><path d="M3.5 13a9 9 0 1 0 2.1-6.4L3 13"/>',
+        rotateCw: '<path d="M21 7v6h-6"/><path d="M20.5 13a9 9 0 1 1-2.1-6.4L21 13"/>',
+        split: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h2a4 4 0 0 1 4 4v4a4 4 0 0 0 4 4M6 8v8a2 2 0 0 0 2 2h8"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        arrowUp: '<path d="m5 12 7-7 7 7M12 19V5"/>',
+        arrowDown: '<path d="m19 12-7 7-7-7M12 5v14"/>',
+        play: '<path d="m7 4 14 8-14 8V4Z"/>',
+        pause: '<path d="M8 5v14M16 5v14"/>'
+      };
+      function setIconButton(button, iconName, label) {
+        const icon = ICON_PATHS[iconName];
+        if (!icon) return;
+        button.classList.add("icon-only-button");
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        button.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icon}</svg>`;
+      }
+      function applyStaticButtonIcons() {
+        document.querySelectorAll("button[data-icon][data-i18n]").forEach(button => {
+          setIconButton(button, button.dataset.icon, t(button.dataset.i18n));
+        });
       }
       const PRIORITIES = {
         important: { labelKey: "important", className: "priority-important" },
@@ -185,6 +262,7 @@
         timerDisplay: document.getElementById("timerDisplay"),
         timerStatus: document.getElementById("timerStatus"),
         durationInput: document.getElementById("durationInput"),
+        flowDurationInput: document.getElementById("flowDurationInput"),
         breakDurationInput: document.getElementById("breakDurationInput"),
         importantFrequencyInput: document.getElementById("importantFrequencyInput"),
         importantFrequencyOutput: document.getElementById("importantFrequencyOutput"),
@@ -196,16 +274,27 @@
         currentTaskPriority: document.getElementById("currentTaskPriority"),
         taskGrid: document.getElementById("taskGrid"),
         taskCount: document.getElementById("taskCount"),
+        dailyWorkButton: document.getElementById("dailyWorkButton"),
+        dailyWorkValues: document.getElementById("dailyWorkValues"),
+        dailyWorkImportant: document.getElementById("dailyWorkImportant"),
+        dailyWorkNormal: document.getElementById("dailyWorkNormal"),
+        manualWorkForm: document.getElementById("manualWorkForm"),
+        manualWorkToggle: document.getElementById("manualWorkToggle"),
         emptyState: document.getElementById("emptyState"),
         taskForm: document.getElementById("taskForm"),
+        shortTimerForm: document.getElementById("shortTimerForm"),
         taskTitleInput: document.getElementById("taskTitleInput"),
         taskPriorityInput: document.getElementById("taskPriorityInput"),
         taskDelayInput: document.getElementById("taskDelayInput"),
+        shortTimerTitleInput: document.getElementById("shortTimerTitleInput"),
+        shortTimerMinutesInput: document.getElementById("shortTimerMinutesInput"),
         delayedDock: document.getElementById("delayedDock"),
         fileInput: document.getElementById("fileInput")
       };
 
       let tasks = [];
+      let shortTimers = [];
+      let dailyWorkTotals = {};
       let currentTaskId = null;
       let remainingSeconds = 300;
       let totalSeconds = 300;
@@ -213,6 +302,7 @@
       let timerRunning = false;
       let timerFinished = false;
       let timerTaskSelected = false;
+      let workPriorityOverride = null;
       let timerMode = "work";
       let workPhaseStarted = false;
       let workStepCounted = false;
@@ -222,16 +312,80 @@
       let importantFrequencyDecayStart = 50;
       let importantFrequencyDecaySteps = 0;
       let lastAvailabilitySnapshot = "";
+      let lastDailyWorkDate = "";
       let audioContext = null;
       const expandedStacks = new Set();
       let activeSplit = null;
+
+      function localDateKey(date = new Date()) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      }
+
+      function formatWorkedTime(seconds) {
+        const totalMinutes = Math.floor(Math.max(0, seconds) / 60);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+      }
+
+      function normalizeDailyWorkTotals(source) {
+        const normalized = {};
+        if (!source || typeof source !== "object" || Array.isArray(source)) return normalized;
+        Object.entries(source).forEach(([day, totals]) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !totals || typeof totals !== "object") return;
+          const important = Number(totals.important);
+          const normal = Number(totals.normal);
+          normalized[day] = {
+            important: Number.isFinite(important) ? Math.max(0, Math.floor(important)) : 0,
+            normal: Number.isFinite(normal) ? Math.max(0, Math.floor(normal)) : 0
+          };
+        });
+        return normalized;
+      }
+
+      function updateDailyWorkDisplay() {
+        const day = localDateKey();
+        lastDailyWorkDate = day;
+        const totals = dailyWorkTotals[day] || { important: 0, normal: 0 };
+        const important = formatWorkedTime(totals.important);
+        const normal = formatWorkedTime(totals.normal);
+        const total = formatWorkedTime(totals.important + totals.normal);
+        el.dailyWorkImportant.textContent = important;
+        el.dailyWorkNormal.textContent = normal;
+        const expanded = el.dailyWorkButton.getAttribute("aria-expanded") === "true";
+        const label = expanded ? t("dailyWorkAria", { total, important, normal }) : t("showDailyWork");
+        el.dailyWorkButton.setAttribute("aria-label", label);
+        el.dailyWorkButton.title = label;
+      }
+
+      function setDailyWorkExpanded(expanded) {
+        el.dailyWorkButton.setAttribute("aria-expanded", String(expanded));
+        el.dailyWorkButton.classList.toggle("is-expanded", expanded);
+        el.dailyWorkValues.hidden = !expanded;
+        updateDailyWorkDisplay();
+      }
+
+      function recordWorkedSecond() {
+        if (!timerRunning || timerMode !== "work") return;
+        const activeTask = tasks.find(task => task.id === currentTaskId);
+        const priority = workPriorityOverride || activeTask?.priority;
+        if (!["important", "normal"].includes(priority)) return;
+        const day = localDateKey();
+        dailyWorkTotals[day] ||= { important: 0, normal: 0 };
+        dailyWorkTotals[day][priority] += 1;
+        updateDailyWorkDisplay();
+        saveToBrowser();
+      }
 
       function saveToBrowser() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             tasks,
+            shortTimers,
+            dailyWorkTotals,
             currentTaskId,
             duration: Number(el.durationInput.value) || 5,
+            flowDuration: Number(el.flowDurationInput.value) || 10,
             importantFrequency,
             importantFrequencyDecayStart,
             importantFrequencyDecaySteps,
@@ -262,11 +416,28 @@
               availableAt: Number.isFinite(task.availableAt) ? task.availableAt : null
             }));
           normalizeStackColors(tasks);
+          shortTimers = Array.isArray(saved.shortTimers)
+            ? saved.shortTimers.filter(timer => timer && typeof timer.title === "string").map(timer => {
+                const minutes = Math.min(1440, Math.max(1, Number(timer.minutes) || 5));
+                return {
+                  id: typeof timer.id === "string" ? timer.id : makeId(),
+                  title: timer.title,
+                  minutes,
+                  dueAt: Number.isFinite(timer.dueAt) ? timer.dueAt : Date.now() + minutes * 60 * 1000,
+                  alarmed: timer.alarmed === true
+                };
+              })
+            : [];
+          dailyWorkTotals = normalizeDailyWorkTotals(saved.dailyWorkTotals);
 
           currentTaskId = tasks.some(task => task.id === saved.currentTaskId) ? saved.currentTaskId : null;
           const duration = Number(saved.duration);
           if (Number.isFinite(duration) && duration >= 1 && duration <= 180) {
             el.durationInput.value = duration;
+          }
+          const flowDuration = Number(saved.flowDuration);
+          if (Number.isFinite(flowDuration) && flowDuration >= 1 && flowDuration <= 180) {
+            el.flowDurationInput.value = flowDuration;
           }
           const frequency = Number(saved.importantFrequency);
           if (Number.isFinite(frequency) && frequency >= 0) {
@@ -352,6 +523,28 @@
         return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
       }
 
+      function updateShortTimerDisplays() {
+        if (shortTimers.length === 0) return;
+        const now = Date.now();
+        let changed = false;
+        document.querySelectorAll(".short-timer-countdown").forEach(display => {
+          const shortTimer = shortTimers.find(item => item.id === display.dataset.shortTimerId);
+          if (!shortTimer) return;
+          const remaining = Math.max(0, Math.ceil((shortTimer.dueAt - now) / 1000));
+          if (remaining === 0) {
+            display.textContent = t("shortTimerComplete");
+            if (!shortTimer.alarmed) {
+              shortTimer.alarmed = true;
+              playAlarm();
+              changed = true;
+            }
+          } else {
+            display.textContent = formatTime(remaining);
+          }
+        });
+        if (changed) saveToBrowser();
+      }
+
       function updateTimerDisplay(forceRingUpdate = false) {
         el.timerDisplay.textContent = formatTime(remainingSeconds);
         el.timerFace.setAttribute("aria-label", t("timerAria", { time: formatTime(remainingSeconds) }));
@@ -415,10 +608,14 @@
           : timerRunning ? (timerMode === "break" ? t("breakRunning") : t("running"))
           : timerMode === "break" ? t("breakPaused")
           : remainingSeconds < totalSeconds ? t("paused") : t("ready");
-        el.startPauseButton.textContent = timerRunning ? t("pauseTimer")
+        const startLabel = timerRunning ? t("pauseTimer")
           : timerMode === "break" && !timerFinished ? t("continue")
           : timerMode === "work" && completedWorkSteps >= 5 && !workPhaseStarted ? t("startBreak")
           : remainingSeconds < totalSeconds && !timerFinished ? t("continue") : t("startTimer");
+        el.startPauseButton.classList.remove("icon-only-button");
+        el.startPauseButton.removeAttribute("aria-label");
+        el.startPauseButton.removeAttribute("title");
+        el.startPauseButton.textContent = startLabel;
         el.startPauseButton.classList.toggle("button-break", !timerRunning && timerMode === "work" && completedWorkSteps >= 5 && !workPhaseStarted);
         el.restartTimerButton.hidden = !timerRunning || timerMode === "break";
       }
@@ -429,6 +626,8 @@
         document.querySelectorAll("[data-i18n]").forEach(node => { node.textContent = t(node.dataset.i18n); });
         document.querySelectorAll("[data-i18n-placeholder]").forEach(node => { node.placeholder = t(node.dataset.i18nPlaceholder); });
         document.querySelectorAll("[data-i18n-aria]").forEach(node => { node.setAttribute("aria-label", t(node.dataset.i18nAria)); });
+        document.querySelectorAll("[data-i18n-title]").forEach(node => { node.title = t(node.dataset.i18nTitle); });
+        applyStaticButtonIcons();
         document.querySelectorAll(".language-option").forEach(button => {
           const selected = button.dataset.language === language;
           button.classList.toggle("is-active", selected);
@@ -436,6 +635,7 @@
         });
         renderTasks();
         updateTimerLabels();
+        updateDailyWorkDisplay();
       }
 
       function createEditableTitle(task) {
@@ -501,6 +701,8 @@
         input.value = activeSplit.step === 1 ? task.title : activeSplit.firstTitle;
         const submit = document.createElement("button"); submit.type = "submit"; submit.textContent = t("confirmEnter");
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = t("cancel");
+        setIconButton(submit, "check", t("confirmEnter"));
+        setIconButton(cancel, "x", t("cancel"));
         cancel.addEventListener("click", () => { activeSplit = null; renderTasks(); });
         input.addEventListener("keydown", event => { if (event.key === "Escape") { event.preventDefault(); activeSplit = null; renderTasks(); } });
         form.append(label, input, submit, cancel);
@@ -516,14 +718,15 @@
       function renderTasks() {
         el.taskGrid.replaceChildren();
         el.delayedDock.replaceChildren();
-        el.taskCount.textContent = `${tasks.length} ${tasks.length === 1 ? t("card") : t("cards")}`;
+        const totalCardCount = tasks.length + shortTimers.length;
+        el.taskCount.textContent = `${totalCardCount} ${totalCardCount === 1 ? t("card") : t("cards")}`;
         const stackIds = [...new Set(tasks.map(task => task.stackId || task.id))];
         const now = Date.now();
         const visibleTopTasks = stackIds.map(stackId => tasks
           .filter(task => (task.stackId || task.id) === stackId)
           .sort((a, b) => a.stackOrder - b.stackOrder)[0])
           .filter(task => task.availableAt == null || Number(task.availableAt) <= now);
-        el.emptyState.hidden = visibleTopTasks.length > 0;
+        el.emptyState.hidden = visibleTopTasks.length > 0 || shortTimers.length > 0;
         el.emptyState.textContent = tasks.length > 0 ? t("tasksDelayedEmpty") : t("emptyState");
         lastAvailabilitySnapshot = availabilitySnapshot(now);
 
@@ -568,6 +771,7 @@
 
           const splitButton = document.createElement("button"); splitButton.type = "button";
           splitButton.className = "split-task"; splitButton.textContent = "Split";
+          splitButton.setAttribute("aria-label", t("splitAction"));
           splitButton.addEventListener("click", () => { activeSplit = { taskId: task.id, step: 1 }; renderTasks(); });
           const doneButton = document.createElement("button"); doneButton.type = "button"; doneButton.className = "delete-task"; doneButton.textContent = t("done");
           doneButton.setAttribute("aria-label", t("doneTop", { title: task.title }));
@@ -610,13 +814,22 @@
               };
               const controls = document.createElement("div"); controls.className = "stack-reorder";
               const splitLower = document.createElement("button"); splitLower.type = "button"; splitLower.className = "split-task"; splitLower.textContent = "Split";
+              splitLower.setAttribute("aria-label", t("splitAction"));
               splitLower.addEventListener("click", () => { activeSplit = { taskId: item.id, step: 1 }; renderTasks(); });
               controls.appendChild(splitLower);
-              { const up = document.createElement("button"); up.type = "button"; up.textContent = "↑"; up.setAttribute("aria-label", t("moveUp")); up.addEventListener("click", () => reorder(position + 1, position)); controls.appendChild(up); }
-              if (position < stackTasks.length - 2) { const down = document.createElement("button"); down.type = "button"; down.textContent = "↓"; down.setAttribute("aria-label", t("moveDown")); down.addEventListener("click", () => reorder(position + 1, position + 2)); controls.appendChild(down); }
+              { const up = document.createElement("button"); up.type = "button"; up.textContent = "↑"; setIconButton(up, "arrowUp", t("moveUp")); up.addEventListener("click", () => reorder(position + 1, position)); controls.appendChild(up); }
+              if (position < stackTasks.length - 2) { const down = document.createElement("button"); down.type = "button"; down.textContent = "↓"; setIconButton(down, "arrowDown", t("moveDown")); down.addEventListener("click", () => reorder(position + 1, position + 2)); controls.appendChild(down); }
               lower.append(lowerTitle, controls); stack.appendChild(lower);
               if (activeSplit && activeSplit.taskId === item.id) stack.appendChild(createSplitEditor(item));
               lower.addEventListener("click", event => {
+                if (event.target.closest("button, input, .editable-task-title")) return;
+                if (timerRunning) return;
+                currentTaskId = item.id;
+                timerTaskSelected = true;
+                renderTasks();
+                saveToBrowser();
+              });
+              lower.addEventListener("dblclick", event => {
                 if (event.target.closest("button, input, .editable-task-title")) return;
                 expandedStacks.delete(stackId); renderTasks();
               });
@@ -625,10 +838,52 @@
           stack.dataset.stackId = stackId;
           card.addEventListener("click", event => {
             if (event.target.closest("button, select, input, .editable-task-title")) return;
+            if (timerRunning) return;
+            currentTaskId = task.id;
+            timerTaskSelected = true;
+            renderTasks();
+            saveToBrowser();
+          });
+          card.addEventListener("dblclick", event => {
+            if (event.target.closest("button, select, input, .editable-task-title") || stackTasks.length < 2) return;
             if (expandedStacks.has(stackId)) expandedStacks.delete(stackId);
             else expandedStacks.add(stackId);
             renderTasks();
           });
+          el.taskGrid.appendChild(stack);
+        });
+
+        shortTimers.forEach(shortTimer => {
+          const stack = document.createElement("section");
+          stack.className = "task-stack short-timer-stack";
+          const card = document.createElement("article");
+          card.className = "task-card short-timer-card";
+          const pin = document.createElement("span");
+          pin.className = "pin";
+          pin.setAttribute("aria-hidden", "true");
+          const title = createEditableTitle(shortTimer);
+          const countdown = document.createElement("span");
+          countdown.className = "short-timer-countdown";
+          countdown.dataset.shortTimerId = shortTimer.id;
+          countdown.setAttribute("aria-live", "off");
+          countdown.textContent = shortTimer.alarmed
+            ? t("shortTimerComplete")
+            : formatTime(Math.max(0, Math.ceil((shortTimer.dueAt - Date.now()) / 1000)));
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          const done = document.createElement("button");
+          done.type = "button";
+          done.className = "delete-task";
+          done.textContent = t("done");
+          done.setAttribute("aria-label", t("completeShortTimer"));
+          done.addEventListener("click", () => {
+            shortTimers = shortTimers.filter(item => item.id !== shortTimer.id);
+            renderTasks();
+            saveToBrowser();
+          });
+          actions.appendChild(done);
+          card.append(pin, title, countdown, actions);
+          stack.appendChild(card);
           el.taskGrid.appendChild(stack);
         });
 
@@ -701,13 +956,21 @@
         return true;
       }
 
-      function playAlarm() {
+      function prepareAudio() {
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
-
           audioContext = audioContext || new AudioContextClass();
-          if (audioContext.state === "suspended") audioContext.resume();
+          if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+        } catch (error) {
+          console.warn("Der Signalton konnte nicht vorbereitet werden.", error);
+        }
+      }
+
+      function playAlarm() {
+        try {
+          prepareAudio();
+          if (!audioContext) return;
 
           Array.from({ length: 8 }, (_, index) => index * 0.48).forEach((offset, index) => {
             const oscillator = audioContext.createOscillator();
@@ -749,6 +1012,7 @@
           if (workPhaseStarted && !workStepCounted) countCompletedWorkPhase();
           timerTaskSelected = false;
           workPhaseStarted = false;
+          workPriorityOverride = null;
         }
         updateTimerDisplay();
         updateTimerLabels();
@@ -761,6 +1025,7 @@
         updateTimerLabels();
         updateTimerDisplay(true);
         intervalId = setInterval(() => {
+          recordWorkedSecond();
           remainingSeconds -= 1;
           updateTimerDisplay();
           if (remainingSeconds <= 0) finishTimer();
@@ -826,10 +1091,66 @@
         startTimerInterval();
       });
 
+      document.getElementById("flowButton").addEventListener("click", () => {
+        clearInterval(intervalId);
+        intervalId = null;
+        timerMode = "work";
+        totalSeconds = Number(el.flowDurationInput.value) * 60;
+        remainingSeconds = totalSeconds;
+        timerFinished = false;
+        timerTaskSelected = true;
+        workPhaseStarted = true;
+        workStepCounted = false;
+        workPriorityOverride = "important";
+        startTimerInterval();
+        saveToBrowser();
+      });
+
+      el.dailyWorkButton.addEventListener("click", () => {
+        const expanded = el.dailyWorkButton.getAttribute("aria-expanded") !== "true";
+        setDailyWorkExpanded(expanded);
+        el.manualWorkToggle.hidden = !expanded;
+        if (!expanded) el.manualWorkForm.hidden = true;
+      });
+      el.manualWorkToggle.addEventListener("click", () => {
+        el.manualWorkForm.hidden = !el.manualWorkForm.hidden;
+        if (!el.manualWorkForm.hidden) document.getElementById("manualWorkDate").value = localDateKey();
+      });
+      el.dailyWorkButton.addEventListener("keydown", event => {
+        if (event.key === "Escape" && el.dailyWorkButton.getAttribute("aria-expanded") === "true") {
+          setDailyWorkExpanded(false);
+          el.manualWorkToggle.hidden = true;
+          el.manualWorkForm.hidden = true;
+          el.dailyWorkButton.focus();
+        }
+      });
+      document.addEventListener("click", event => {
+        if (!document.querySelector(".daily-work-widget").contains(event.target) && el.dailyWorkButton.getAttribute("aria-expanded") === "true") {
+          setDailyWorkExpanded(false);
+          el.manualWorkToggle.hidden = true;
+          el.manualWorkForm.hidden = true;
+        }
+      });
+      el.manualWorkForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const date = document.getElementById("manualWorkDate").value;
+        const hours = Math.max(0, Number(document.getElementById("manualWorkHours").value) || 0);
+        const minutes = Math.max(0, Number(document.getElementById("manualWorkMinutes").value) || 0);
+        const seconds = (hours * 60 + minutes) * 60;
+        if (!date || seconds <= 0) { alert(t("invalidWorkTime")); return; }
+        const priority = document.getElementById("manualWorkPriority").value;
+        dailyWorkTotals[date] ||= { important: 0, normal: 0 };
+        dailyWorkTotals[date][priority] += seconds;
+        updateDailyWorkDisplay();
+        saveToBrowser();
+        document.getElementById("manualWorkHours").value = "0";
+        document.getElementById("manualWorkMinutes").value = "0";
+      });
+
       el.restartTimerButton.addEventListener("click", () => {
         if (!timerRunning || timerMode !== "work") return;
         clearInterval(intervalId);
-        totalSeconds = Number(el.durationInput.value) * 60;
+        totalSeconds = Number(workPriorityOverride ? el.flowDurationInput.value : el.durationInput.value) * 60;
         remainingSeconds = totalSeconds;
         timerFinished = false;
         timerTaskSelected = true;
@@ -842,8 +1163,10 @@
         intervalId = null;
         timerRunning = false;
         timerFinished = false;
+        const workDuration = workPriorityOverride ? Number(el.flowDurationInput.value) : Number(el.durationInput.value);
         workPhaseStarted = false;
-        totalSeconds = (timerMode === "break" ? breakDuration : Number(el.durationInput.value)) * 60;
+        workPriorityOverride = null;
+        totalSeconds = (timerMode === "break" ? breakDuration : workDuration) * 60;
         remainingSeconds = totalSeconds;
         timerTaskSelected = timerMode === "work" && Boolean(currentTaskId);
         updateTimerDisplay();
@@ -855,7 +1178,20 @@
         const value = Math.min(180, Math.max(1, Number(el.durationInput.value) || 5));
         el.durationInput.value = value;
 
-        if (!timerRunning && timerMode === "work") {
+        if (!timerRunning && timerMode === "work" && !workPriorityOverride) {
+          totalSeconds = value * 60;
+          remainingSeconds = totalSeconds;
+          timerFinished = false;
+          updateTimerDisplay();
+          updateTimerLabels();
+        }
+        saveToBrowser();
+      });
+
+      el.flowDurationInput.addEventListener("change", () => {
+        const value = Math.min(180, Math.max(1, Number(el.flowDurationInput.value) || 10));
+        el.flowDurationInput.value = value;
+        if (!timerRunning && timerMode === "work" && workPriorityOverride) {
           totalSeconds = value * 60;
           remainingSeconds = totalSeconds;
           timerFinished = false;
@@ -887,13 +1223,25 @@
       });
 
       document.getElementById("addTaskButton").addEventListener("click", () => {
+        el.shortTimerForm.hidden = true;
         el.taskForm.hidden = !el.taskForm.hidden;
         if (!el.taskForm.hidden) el.taskTitleInput.focus();
+      });
+
+      document.getElementById("addShortTimerButton").addEventListener("click", () => {
+        el.taskForm.hidden = true;
+        el.shortTimerForm.hidden = !el.shortTimerForm.hidden;
+        if (!el.shortTimerForm.hidden) el.shortTimerTitleInput.focus();
       });
 
       document.getElementById("cancelAddButton").addEventListener("click", () => {
         el.taskForm.reset();
         el.taskForm.hidden = true;
+      });
+
+      document.getElementById("cancelShortTimerButton").addEventListener("click", () => {
+        el.shortTimerForm.reset();
+        el.shortTimerForm.hidden = true;
       });
 
       document.getElementById("languageSwitchGroup").addEventListener("click", event => {
@@ -927,6 +1275,19 @@
         saveToBrowser();
       });
 
+      el.shortTimerForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const title = el.shortTimerTitleInput.value.trim();
+        if (!title) return;
+        const minutes = Math.min(1440, Math.max(1, Number(el.shortTimerMinutesInput.value) || 1));
+        prepareAudio();
+        shortTimers.push({ id: makeId(), title, minutes, dueAt: Date.now() + minutes * 60 * 1000, alarmed: false });
+        el.shortTimerForm.reset();
+        el.shortTimerForm.hidden = true;
+        renderTasks();
+        saveToBrowser();
+      });
+
       document.getElementById("saveSession").addEventListener("click", () => {
         const savedAt = new Date();
         const timestamp =
@@ -940,8 +1301,11 @@
           version: 1,
           savedAt: savedAt.toISOString(),
           tasks,
+          shortTimers,
+          dailyWorkTotals,
           currentTaskId,
           duration: Number(el.durationInput.value) || 5,
+          flowDuration: Number(el.flowDurationInput.value) || 10,
           importantFrequency,
           importantFrequencyDecayStart,
           importantFrequencyDecaySteps,
@@ -995,6 +1359,19 @@
               availableAt: Number.isFinite(task.availableAt) ? task.availableAt : null
             }));
           normalizeStackColors(tasks);
+          shortTimers = Array.isArray(session.shortTimers)
+            ? session.shortTimers.filter(timer => timer && typeof timer.title === "string").map(timer => {
+                const minutes = Math.min(1440, Math.max(1, Number(timer.minutes) || 5));
+                return {
+                  id: typeof timer.id === "string" ? timer.id : makeId(),
+                  title: timer.title,
+                  minutes,
+                  dueAt: Number.isFinite(timer.dueAt) ? timer.dueAt : Date.now() + minutes * 60 * 1000,
+                  alarmed: timer.alarmed === true
+                };
+              })
+            : [];
+          dailyWorkTotals = normalizeDailyWorkTotals(session.dailyWorkTotals);
 
           currentTaskId = tasks.some(task => task.id === session.currentTaskId)
             ? session.currentTaskId
@@ -1003,6 +1380,10 @@
           const duration = Number(session.duration);
           if (Number.isFinite(duration) && duration >= 1 && duration <= 180) {
             el.durationInput.value = duration;
+          }
+          const sessionFlowDuration = Number(session.flowDuration);
+          if (Number.isFinite(sessionFlowDuration) && sessionFlowDuration >= 1 && sessionFlowDuration <= 180) {
+            el.flowDurationInput.value = sessionFlowDuration;
           }
 
           clearInterval(intervalId);
@@ -1044,6 +1425,7 @@
 
           updateTimerLabels();
           updateTimerDisplay();
+          updateDailyWorkDisplay();
           renderTasks();
           saveToBrowser();
         } catch {
@@ -1059,6 +1441,8 @@
       updateTimerDisplay();
       renderTasks();
       setInterval(() => {
+        updateShortTimerDisplays();
+        if (localDateKey() !== lastDailyWorkDate) updateDailyWorkDisplay();
         if (availabilitySnapshot() !== lastAvailabilitySnapshot) {
           renderTasks();
           saveToBrowser();
